@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#6558e8"><title>کلمه‌باز</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:20px;background:linear-gradient(145deg,#f7f7fc,#eeedff);font-family:Tahoma,Arial,sans-serif;color:#20243a;display:grid;place-items:center}.app{width:min(100%,520px)}header{text-align:center;margin-bottom:18px}.logo{margin:auto auto 10px;width:62px;height:62px;border-radius:20px;background:#6558e8;color:white;display:grid;place-items:center;font-size:30px}h1{margin:0;font-size:29px}header p{color:#777d91}.card{background:white;border:1px solid #e9eaf2;border-radius:24px;padding:22px;box-shadow:0 16px 45px #30345b12}.stats{display:flex;gap:10px;margin-bottom:20px}.stat{flex:1;text-align:center;background:#f7f7fc;border-radius:14px;padding:10px}.stat small{display:block;color:#777d91;margin-bottom:5px}.stat b{font-size:18px}.progress{height:8px;background:#eeeefa;border-radius:20px;overflow:hidden;margin-bottom:20px}.bar{height:100%;background:#6558e8;width:0}.category{text-align:center;color:#6558e8;font-weight:bold;font-size:13px}.question{text-align:center;font-size:20px;line-height:1.8;margin:12px 0;min-height:72px}.answer{display:flex;justify-content:center;gap:8px;margin:15px 0;flex-wrap:wrap}.slot{width:43px;height:49px;border:2px solid #dedff0;border-radius:12px;display:grid;place-items:center;font-size:22px;font-weight:bold;background:#fbfbff}input{width:100%;padding:15px;border:2px solid #e9eaf2;border-radius:14px;font:inherit;font-size:18px;text-align:center;outline:none}input:focus{border-color:#6558e8}.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}button{border:0;border-radius:13px;padding:14px 12px;font:inherit;font-weight:bold;cursor:pointer}.primary{background:#6558e8;color:white}.soft{background:#f0efff;color:#6558e8}.ghost{background:#f5f6fa;color:#4d5267}.message{text-align:center;min-height:27px;margin:14px 0 0;color:#777d91;font-size:14px;line-height:1.7}.good{color:#16865b;font-weight:bold}.bad{color:#c34b58}.next{display:none;width:100%;margin-top:12px;background:#16865b;color:white}.footer{display:flex;justify-content:space-between;align-items:center;margin-top:17px;color:#777d91;font-size:12px}@media(max-width:380px){.card{padding:16px}.slot{width:37px;height:44px}}
+</style></head>
+<body><main class="app">
+<header><div class="logo">ک</div><h1>کلمه‌باز</h1><p>فکر کن، راهنما بگیر و کلمه را پیدا کن!</p></header>
+<section class="card">
+<div class="stats"><div class="stat"><small>مرحله</small><b id="level">۱</b></div><div class="stat"><small>امتیاز</small><b id="score">۰</b></div><div class="stat"><small>سکه</small><b id="coins">۱۰</b></div></div>
+<div class="progress"><div class="bar" id="bar"></div></div>
+<div class="category" id="category"></div><div class="question" id="question"></div>
+<div class="answer" id="answer"></div><input id="guess" autocomplete="off" placeholder="کلمه را اینجا بنویس..." aria-label="پاسخ">
+<div class="actions"><button class="primary" id="check">بررسی پاسخ</button><button class="soft" id="hint">💡 راهنمایی (۲ سکه)</button></div>
+<p class="message" id="message" aria-live="polite">پاسخ را وارد کن.</p><button class="next" id="next">مرحله بعد ←</button>
+<div class="footer"><span>ذخیره خودکار پیشرفت</span><button class="ghost" id="reset">شروع دوباره</button></div>
+</section></main>
+<script>
+const levels=[
+{c:"طبیعت",q:"در آسمان می‌درخشد و شب‌ها دیده می‌شود.",a:"ستاره",h:["در آسمان دیده می‌شود","نورانی است","پنج حرف دارد"]},
+{c:"خوراکی",q:"میوه‌ای زردرنگ که میمون‌ها دوست دارند.",a:"موز",h:["پوست زرد دارد","میوه‌ای شیرین است","سه حرف دارد"]},
+{c:"دانش",q:"سیاره‌ای که ما روی آن زندگی می‌کنیم.",a:"زمین",h:["در منظومه شمسی است","آب و خشکی دارد","چهار حرف دارد"]},
+{c:"وسایل",q:"وسیله‌ای برای دیدن زمان.",a:"ساعت",h:["روی دیوار یا دست هم قرار می‌گیرد","عقربه یا نمایشگر دارد","چهار حرف دارد"]},
+{c:"حیوانات",q:"بزرگ‌ترین حیوان خشکی.",a:"فیل",h:["خرطوم دارد","گوش‌های بزرگی دارد","سه حرف دارد"]},
+{c:"طبیعت",q:"پس از باران گاهی در آسمان دیده می‌شود و رنگارنگ است.",a:"رنگین کمان",h:["در آسمان ظاهر می‌شود","چند رنگ دارد","با حرف ر شروع می‌شود"]},
+{c:"دانش",q:"وسیله‌ای که با آن از فاصله دور با دیگران صحبت می‌کنیم.",a:"تلفن",h:["وسیله ارتباطی است","امروزه هوشمند هم هست","پنج حرف دارد"]},
+{c:"شهر",q:"جایی که هواپیما در آن فرود می‌آید.",a:"فرودگاه",h:["مسافران از آن استفاده می‌کنند","هواپیماها آنجا هستند","هشت حرف دارد"]},
+{c:"ورزش",q:"در فوتبال توپ را باید وارد آن کرد تا گل شود.",a:"دروازه",h:["در دو سوی زمین قرار دارد","دروازه‌بان از آن محافظت می‌کند","شش حرف دارد"]},
+{c:"دانش",q:"کتابی که نقشه کشورها و جهان را نشان می‌دهد.",a:"اطلس",h:["برای شناخت جغرافیا است","نقشه دارد","چهار حرف دارد"]}
+];
+const $=id=>document.getElementById(id),norm=s=>s.replace(/[ي]/g,"ی").replace(/[ك]/g,"ک").replace(/[\u200c\s]/g,"").trim();
+let state={level:0,score:0,coins:10,hints:0,won:false};
+try{let saved=JSON.parse(localStorage.getItem("kalamebaz-save"));if(saved&&Number.isInteger(saved.level)&&saved.level>=0&&saved.level<levels.length)state={...state,...saved}}catch(e){}
+function render(){let x=levels[state.level];$("level").textContent=(state.level+1).toLocaleString("fa-IR");$("score").textContent=state.score.toLocaleString("fa-IR");$("coins").textContent=state.coins.toLocaleString("fa-IR");$("category").textContent="دسته: "+x.c;$("question").textContent=x.q;$("bar").style.width=(state.level/levels.length*100)+"%";$("answer").innerHTML="";for(let ch of x.a.replace(/\s/g,"")){let s=document.createElement("span");s.className="slot";s.textContent=state.won?ch:"؟";$("answer").appendChild(s)}$("guess").value="";$("guess").disabled=state.won;$("check").disabled=state.won;$("hint").disabled=state.won;$("next").style.display=state.won?"block":"none";$("message").textContent=state.won?"آفرین! این مرحله را با موفقیت گذراندی.":"برای شروع، پاسخ را وارد کن.";$("message").className="message"+(state.won?" good":"");localStorage.setItem("kalamebaz-save",JSON.stringify(state))}
+function check(){if(state.won)return;let v=norm($("guess").value);if(!v){$("message").textContent="اول یک پاسخ بنویس.";return}if(v===norm(levels[state.level].a)){state.won=true;state.score+=10;state.coins+=2;render()}else{$("message").textContent="این پاسخ درست نیست؛ دوباره تلاش کن!";$("message").className="message bad"}}
+function hint(){if(state.won)return;if(state.coins<2){$("message").textContent="سکه کافی نداری.";return}let h=levels[state.level].h;if(state.hints>=h.length){$("message").textContent="همه راهنمایی‌ها نمایش داده شده‌اند.";return}state.coins-=2;$("message").textContent="💡 "+h[state.hints++];$("message").className="message";$("coins").textContent=state.coins.toLocaleString("fa-IR");localStorage.setItem("kalamebaz-save",JSON.stringify(state))}
+$("check").onclick=check;$("guess").onkeydown=e=>{if(e.key==="Enter")check()};$("hint").onclick=hint;
+$("next").onclick=()=>{if(!state.won)return;if(state.level===levels.length-1){$("question").textContent="🎉 همه مراحل نسخه آزمایشی را تمام کردی!";$("category").textContent="پایان بازی";$("answer").innerHTML="";$("next").style.display="none";return}state.level++;state.hints=0;state.won=false;render()};
+$("reset").onclick=()=>{if(confirm("همه پیشرفت بازی از ابتدا شروع شود؟")){state={level:0,score:0,coins:10,hints:0,won:false};render()}};render();
+</script></body></html>
